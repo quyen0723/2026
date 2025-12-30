@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2026 Animation</title>
+    <!-- Nhúng Font chữ hiện đại từ Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CẤU HÌNH CƠ BẢN --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle, #0d1a2d 0%, #000000 100%);
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif; /* Font hiện đại cho toàn trang */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        /* Canvas cho pháo hoa (nằm dưới cùng) */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* --- SỐ NĂM (2025 -> 2026) --- */
+        .year-container {
+            position: relative;
+            z-index: 10;
+            font-size: 15vw; /* Sử dụng vw để responsive tốt hơn */
+            font-weight: 800; /* Font đậm */
+            display: flex;
+            align-items: baseline;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            cursor: default;
+            letter-spacing: -5px;
+        }
+        
+        /* Hiệu ứng gradient và đổ bóng cho số */
+        .digit {
+            background: linear-gradient(180deg, #ffffff 20%, #aaddff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.5));
+        }
+
+        /* Số 5 cũ */
+        #old-digit {
+            transition: opacity 0.5s;
+        }
+
+        /* --- SỐ 6 BAY VÀ BÓNG BAY --- */
+        #flying-wrapper {
+            position: fixed;
+            top: 10%;
+            left: 110vw; /* Bắt đầu bên ngoài màn hình BÊN PHẢI */
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: fit-content;
+        }
+
+        /* Phần chùm bóng bay */
+        .balloons {
+            position: relative;
+            width: 100px;
+            height: 120px;
+            margin-bottom: 5px;
+            transition: opacity 1s, transform 3s ease-in;
+            z-index: 21;
+        }
+
+        .balloon {
+            position: absolute;
+            width: 50px;
+            height: 65px;
+            border-radius: 50%;
+            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.2);
+            opacity: 0.9;
+        }
+
+        .balloon::before { /* Dây bóng */
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            width: 1px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .b1 { background-color: #ff5e57; left: 0; top: 15px; transform: rotate(-15deg); }
+        .b2 { background-color: #ffd32a; left: 30px; top: 0; z-index: 2; }
+        .b3 { background-color: #0fb9b1; left: 60px; top: 15px; transform: rotate(15deg); }
+
+        /* Số 6 mới đang bay */
+        .flying-digit {
+            font-size: 15vw;
+            font-weight: 800;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(180deg, #ffd32a 0%, #ff9f43 100%); /* Màu vàng cam nổi bật */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 165, 0, 0.6);
+            line-height: 1;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+        }
+
+        /* --- CHỮ HAPPY NEW YEAR --- */
+        #greeting {
+            position: absolute;
+            bottom: -150px; /* Bắt đầu ẩn dưới màn hình */
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 5vw;
+            font-family: 'Dancing Script', cursive; /* Font chữ viết tay mềm mại */
+            background: linear-gradient(to right, #ff9ff3, #feca57, #54a0ff, #5f27cd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+            z-index: 15;
+            transition: bottom 2.5s cubic-bezier(0.34, 1.56, 0.64, 1); /* Hiệu ứng nảy nhẹ */
+            text-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        /* Responsive cho mobile */
+        @media (max-width: 768px) {
+            .year-container { font-size: 25vw; letter-spacing: -2px; }
+            .flying-digit { font-size: 25vw; }
+            #greeting { font-size: 10vw; width: 90%; text-align: center; white-space: normal; line-height: 1.2;}
+            .balloons { transform: scale(0.6); margin-bottom: -20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas pháo hoa -->
+    <canvas id="canvas"></canvas>
+
+    <!-- Số năm hiện tại -->
+    <div class="year-container">
+        <span class="digit">202</span>
+        <span class="digit" id="old-digit">5</span>
+    </div>
+
+    <!-- Số 6 và bóng bay -->
+    <div id="flying-wrapper">
+        <div class="balloons" id="balloon-group">
+            <div class="balloon b1"></div>
+            <div class="balloon b2"></div>
+            <div class="balloon b3"></div>
+        </div>
+        <div class="flying-digit">6</div>
+    </div>
+
+    <!-- Lời chúc -->
+    <div id="greeting">Happy New Year</div>
+
+    <script>
+        // --- PHẦN 1: KỊCH BẢN HOẠT HÌNH (ANIMATION SCRIPT) ---
+        
+        document.addEventListener("DOMContentLoaded", () => {
+            setTimeout(startAnimation, 1000);
+        });
+
+        function startAnimation() {
+            const wrapper = document.getElementById('flying-wrapper');
+            const targetDigit = document.getElementById('old-digit');
+            const balloonGroup = document.getElementById('balloon-group');
+            const greeting = document.getElementById('greeting');
+
+            // 1. Tính toán vị trí đích (vị trí của số 5)
+            const targetRect = targetDigit.getBoundingClientRect();
+            
+            // Lấy chiều cao của phần bóng bay để bù trừ
+            // Số 6 phải trùng khít với số 5, nên wrapper phải nằm cao hơn một chút (phần bóng)
+            const balloonHeight = balloonGroup.getBoundingClientRect().height;
+            
+            // Tính toán tọa độ đích
+            // Top: Vị trí top của số 5 trừ đi chiều cao bóng bay (và một chút margin nếu có)
+            const targetTop = targetRect.top - balloonHeight - 5; 
+            
+            // Left: Vị trí left của số 5. 
+            // Cần căn chỉnh thêm một chút nếu font chữ có padding/margin khác nhau
+            // Thử nghiệm thực tế: chỉnh offset nhẹ để số 6 đè khít hơn
+            const targetLeft = targetRect.left; 
+
+            // 2. Thiết lập animation di chuyển từ phải (left: 110vw) sang vị trí đích
+            wrapper.style.transition = "left 3s cubic-bezier(0.25, 1, 0.5, 1), top 3s cubic-bezier(0.25, 1, 0.5, 1)";
+            
+            // Kích hoạt di chuyển
+            wrapper.style.left = `${targetLeft}px`;
+            wrapper.style.top = `${targetTop}px`;
+
+            // 3. Sự kiện khi bay đến nơi (sau 3 giây)
+            setTimeout(() => {
+                // 3a. Ẩn số 5 cũ
+                targetDigit.style.opacity = '0';
+                
+                // 3b. Thả bóng bay (Bóng bay bay lên trời)
+                balloonGroup.style.transition = "transform 4s ease-in, opacity 2s";
+                balloonGroup.style.transform = "translateY(-120vh) rotate(10deg)"; // Bay cao lên quá màn hình
+                balloonGroup.style.opacity = "0";
+
+                // 3c. Số 6 "đáp đất" (hiệu ứng nảy nhẹ)
+                const flyingDigit = wrapper.querySelector('.flying-digit');
+                flyingDigit.style.transition = "transform 0.3s";
+                flyingDigit.style.transform = "scale(1.1)";
+                setTimeout(() => flyingDigit.style.transform = "scale(1)", 300);
+
+                // 4. Hiện chữ Happy New Year
+                setTimeout(() => {
+                    // Di chuyển chữ lên vị trí thích hợp
+                    // Tính toán vị trí dựa trên chiều cao màn hình để không che số
+                    const greetingHeight = window.innerHeight * 0.7; // 70% từ trên xuống (tức là ở dưới số)
+                    
+                    greeting.style.bottom = "20%"; // Đẩy từ dưới lên khoảng 20% màn hình
+                    
+                    // 5. Bắn pháo hoa
+                    startFireworks();
+
+                }, 800);
+
+            }, 3000); // Khớp với thời gian transition bay vào (3s)
+        }
+
+        // --- PHẦN 2: HIỆU ỨNG PHÁO HOA (FIREWORKS) ---
+        
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Lớp Pháo hoa
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6 + 2; // Tốc độ nổ nhanh hơn chút
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = 1;
+                this.friction = 0.95;
+                this.gravity = 0.06;
+                this.decay = Math.random() * 0.015 + 0.005; // Tốc độ tan biến ngẫu nhiên
+            }
+
+            update() {
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createFirework(x, y) {
+            const colors = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#ffffff', '#e84393'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const count = 100; // Số lượng hạt nhiều hơn cho đẹp
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        let isFireworksActive = false;
+
+        function startFireworks() {
+            if (isFireworksActive) return;
+            isFireworksActive = true;
+            loop();
+            
+            // Bắn đợt đầu hoành tráng
+            createFirework(width / 2, height / 3);
+            setTimeout(() => createFirework(width / 3, height / 4), 300);
+            setTimeout(() => createFirework(width * 2 / 3, height / 4), 600);
+
+            // Tự động bắn liên tục
+            setInterval(() => {
+                const x = Math.random() * (width * 0.8) + (width * 0.1); // Giới hạn biên 10%
+                const y = Math.random() * (height * 0.5); 
+                createFirework(x, y);
+            }, 600);
+        }
+
+        function loop() {
+            requestAnimationFrame(loop);
+            
+            // Hiệu ứng mờ đuôi (trail effect) mịn hơn
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)'; // Xóa mờ dần
+            ctx.fillRect(0, 0, width, height);
+            
+            ctx.globalCompositeOperation = 'lighter'; // Cộng hưởng màu sắc
+            
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            
+            // Reset composite operation
+            ctx.globalCompositeOperation = 'source-over';
+        }
+    </script>
+</body>
+</html>
